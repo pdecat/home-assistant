@@ -365,6 +365,18 @@ class RpcLedStripNextEffectButton(ShellyRpcAttributeEntity, ButtonEntity):
         await self.coordinator.device.ledstrip_next_effect(self._id)
 
 
+class RpcZigbeeNetworkSteeringButton(ShellyRpcAttributeEntity, ButtonEntity):
+    """Defines a Shelly RPC Zigbee network steering (pairing) button."""
+
+    entity_description: RpcButtonDescription
+
+    @rpc_call
+    @override
+    async def async_press(self) -> None:
+        """Start Zigbee network steering."""
+        await self.coordinator.device.call_rpc("Zigbee.StartNetworkSteering", None)
+
+
 class RpcSleepingSmokeMuteButton(ShellySleepingRpcAttributeEntity, ButtonEntity):
     """Defines a Shelly RPC Smoke mute alarm button."""
 
@@ -436,5 +448,13 @@ RPC_BUTTONS = (
         components=("ledstrip",),
         translation_key="next_effect",
         entity_class=RpcLedStripNextEffectButton,
+    ),
+    RpcButtonDescription(
+        key="network_steering",
+        components=("zigbee",),
+        translation_key="start_zigbee_pairing",
+        entity_category=EntityCategory.CONFIG,
+        removal_condition=lambda config, _, key: not config[key].get("enable", True),
+        entity_class=RpcZigbeeNetworkSteeringButton,
     ),
 )
